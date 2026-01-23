@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Case List</title>
+</head>
+<body>
+<h1>
+    Case List
+</h1>
+<a href="{% url 'create_case' %}"> Create New Case</a>
+<ul>
+    {% for c in cases %}
+    <li>{{ c.casenumber }} -- {{ c.case_title }}</li>
+    {% empty %}
+    <li>
+        No Cases yet.
+    </li>
+    {% endfor %}
+</ul>
+</body>
+</html>
