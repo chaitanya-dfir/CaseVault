@@ -1,13 +1,11 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Case
 
 
 
 
-
 # Create your views here.
-
 
 
 # List all the cases
@@ -34,3 +32,9 @@ def create_case(request):
             return redirect("case_list")
 
     return render(request, 'cases/create_case.html')
+
+# View Case Details
+@login_required
+def case_detail(request, case_number):
+    case = get_object_or_404(Case, pk=case_number)
+    render(request, 'cases/case_detail.html', {'case': case})

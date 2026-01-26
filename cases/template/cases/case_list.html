@@ -11,7 +11,9 @@
 <a href="{% url 'create_case' %}"> Create New Case</a>
 <ul>
     {% for c in cases %}
-    <li>{{ c.casenumber }} -- {{ c.case_title }}</li>
+    <a href="{% url 'case_detail' c.case_number %}">
+    <li>{{ c.case_number }} -- {{ c.case_title }}</li>
+    </a>
     {% empty %}
     <li>
         No Cases yet.
