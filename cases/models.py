@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+# Case Modal
 class Case(models.Model):
     case_title = models.CharField(max_length=255)
     case_number = models.CharField(max_length=50, unique=True)

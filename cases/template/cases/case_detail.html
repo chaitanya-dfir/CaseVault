@@ -5,7 +5,7 @@
     <title>Case Detail</title>
 </head>
 <body>
-<h1>{{ case.case_number }} — {{ case.title }}</h1>
+<h1>{{ case.case_number }} — {{ case.case_title }}</h1>
 
 <!--<p><b>Status:</b> {{ case.status }}</p>-->
 <!--<p><b>Priority:</b> {{ case.priority }}</p>-->
@@ -18,6 +18,22 @@
 
 <p><b>Created by:</b> {{ case.created_by }}</p>
 <p><b>Created at:</b> {{ case.created_at }}</p>
+
+
+<h2>Evidence</h2>
+
+<ul>
+  {% for e in evidence_items %}
+    <li>
+      <b>{{ e.name }}</b> ({{ e.get_evidence_type_display }})
+      {% if e.sha256 %}
+        <br>SHA-256: <code>{{ e.sha256 }}</code>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li>No evidence added yet.</li>
+  {% endfor %}
+</ul>
 
 <a href="{% url 'case_list' %}">← Back to Case List</a>
 
