@@ -56,7 +56,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['cases/template'],
+        'DIRS': ['cases/template','evidence/template'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

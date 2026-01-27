@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Evidence</title>
+</head>
+<body>
+<h1>Add Evidence Item</h1>
+
+<p><b>Case : </b> {{ case.case_number }}  --  {{ case.case_title }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+    <label>Evidence Name</label><br>
+  <input type="text" name="evidence_name"><br><br>
+
+  <label>Evidence Type</label><br>
+  <select name="evidence_type">
+    {% for value, label in types %}
+      <option value="{{ value }}">{{ label }}</option>
+    {% endfor %}
+  </select><br><br>
+
+  <label>Identifier (Serial / IMEI / Hostname)</label><br>
+  <input type="text" name="evidence_identifier"><br><br>
+
+  <label>SHA-256 (optional)</label><br>
+  <input type="text" name="sha256" placeholder="64 hex chars"><br><br>
+
+  <label>Notes</label><br>
+  <textarea name="evidence_notes" rows="5" cols="60"></textarea><br><br>
+
+  <button type="submit">Save Evidence</button>
+</form>
+
+<p>
+  <a href="{% url 'case_detail' case.id %}">← Back to Case</a>
+</p>
+</form>
+</body>
+</html>

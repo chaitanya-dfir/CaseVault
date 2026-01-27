@@ -21,7 +21,9 @@
 
 
 <h2>Evidence</h2>
-
+<p>
+  <a href="{% url 'evidence_create' case.id %}">➕ Add Evidence</a>
+</p>
 <ul>
   {% for e in evidence_items %}
     <li>
