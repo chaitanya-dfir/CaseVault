@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "cases",
     "evidence",
     "exports",
+    "findings",
 ]
 
 MIDDLEWARE = [

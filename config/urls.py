@@ -10,5 +10,6 @@ urlpatterns = [
     path("cases/", include("cases.urls")),
     path("cases/", include("evidence.urls")),
     path("cases/", include("exports.urls")),
+    path("cases/", include("findings.urls")),
     path("", RedirectView.as_view(pattern_name="case_list", permanent=False)),
 ]

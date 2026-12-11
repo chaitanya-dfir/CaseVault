@@ -78,6 +78,14 @@ def build_case_bundle(case, user):
                      "status": case.status, "priority": case.priority},
             "custody_csv_sha256": hashlib.sha256(custody_csv).hexdigest(),
             "evidence": manifest_items,
+            "report_versions": [{
+                "version": r.version, "title": r.title, "limitations": r.limitations,
+                "created_by": r.created_by.get_username(), "created_at_utc": _iso(r.created_at),
+                "snapshot": r.snapshot,
+                "review_decisions": [{"decision": d.decision, "reviewer": d.reviewer.get_username(),
+                                      "comment": d.comment, "decided_at_utc": _iso(d.decided_at)}
+                                     for d in r.decisions.select_related("reviewer")],
+            } for r in case.report_versions.select_related("created_by").order_by("version")],
         }
         z.writestr("manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
     tmp.seek(0)

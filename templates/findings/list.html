@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Findings — {{ case.case_number }}</h1>
+{% if can_edit %}<a class="btn btn-primary btn-sm" href="{% url 'finding_create' case.pk %}">New finding</a>
+<a class="btn btn-outline-secondary btn-sm" href="{% url 'report_create' case.pk %}">Create report version</a>{% endif %}
+<table class="table table-sm mt-3"><thead><tr><th>Kind</th><th>Title</th><th>Evidence</th><th></th></tr></thead><tbody>
+{% for f in findings %}<tr><td>{{ f.get_kind_display }}</td><td>{{ f.title }}<br><small>{{ f.text|linebreaksbr }}</small></td>
+<td>{% for e in f.evidence.all %}<a href="{% url 'evidence_detail' case.pk e.pk %}">{{ e.evidence_number }}</a> {% endfor %}</td>
+<td>{% if can_edit %}<a href="{% url 'finding_revise' case.pk f.pk %}">Revise</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">No findings.</td></tr>{% endfor %}</tbody></table>
+<h2 class="h5">Report versions</h2>
+<ul>{% for r, st in reports %}<li><a href="{% url 'report_detail' case.pk r.pk %}">v{{ r.version }} — {{ r.title }}</a> ({{ st }})</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+<a href="{% url 'case_detail' case.pk %}">Back to case</a>
+{% endblock %}
