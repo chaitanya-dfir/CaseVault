@@ -46,6 +46,20 @@ class Case(models.Model):
     def __str__(self):
         return f"{self.case_number} -- {self.title}"
 
+    ALLOWED_TRANSITIONS = {
+        "OPEN": {"IN_PROGRESS"},
+        "IN_PROGRESS": {"OPEN", "REVIEW"},
+        "REVIEW": {"IN_PROGRESS", "CLOSED"},
+        "CLOSED": {"IN_PROGRESS"},  # reopening is administrator-only (see can_transition)
+    }
+
+    def can_transition(self, user, new_status):
+        if new_status == self.status:
+            return True
+        if new_status not in self.ALLOWED_TRANSITIONS.get(self.status, set()):
+            return False
+        return not (self.status == "CLOSED" and not user.is_case_admin)
+
     def can_edit(self, user):
         if not user.is_active or not user.can_create_cases:
             return False

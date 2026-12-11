@@ -113,3 +113,33 @@ class AuditAppendOnlyTests(TestCase):
         with self.assertRaises(AppendOnlyError):
             AuditEvent.objects.all().update(action="z")
         self.assertEqual(AuditEvent.objects.get(pk=e.pk).action, "x")
+
+
+class StatusTransitionTests(CaseAccessTests):
+    def edit(self, case, status):
+        return self.client.post(reverse("case_edit", args=[case.pk]), {
+            "case_number": case.case_number, "title": case.title, "status": status, "priority": "LOW"})
+
+    def test_valid_and_invalid_transitions(self):
+        self.login(self.inv_a)
+        self.assertEqual(self.edit(self.case_a, "REVIEW").status_code, 200)   # OPEN -> REVIEW not allowed
+        self.case_a.refresh_from_db()
+        self.assertEqual(self.case_a.status, "OPEN")
+        self.assertEqual(self.edit(self.case_a, "IN_PROGRESS").status_code, 302)
+        self.assertEqual(self.edit(self.case_a, "REVIEW").status_code, 302)
+        self.assertEqual(self.edit(self.case_a, "CLOSED").status_code, 302)
+
+    def test_only_admin_reopens(self):
+        self.case_a.status = "CLOSED"
+        self.case_a.save()
+        self.login(self.inv_a)
+        self.assertEqual(self.edit(self.case_a, "IN_PROGRESS").status_code, 200)
+        self.login(self.admin)
+        self.assertEqual(self.edit(self.case_a, "IN_PROGRESS").status_code, 302)
+
+    def test_new_case_must_be_open(self):
+        self.login(self.inv_a)
+        r = self.client.post(reverse("case_create"), {"case_number": "N1", "title": "t",
+                             "status": "CLOSED", "priority": "LOW"})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Case.objects.filter(case_number="N1").exists())

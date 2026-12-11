@@ -23,7 +23,7 @@ def case_create(request):
     if not request.user.can_create_cases:
         record(request, "case.create", "denied")
         raise PermissionDenied
-    form = CaseForm(request.POST or None)
+    form = CaseForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         case = form.save(commit=False)
         case.created_by = request.user
@@ -51,7 +51,7 @@ def case_edit(request, pk):
     if not case.can_edit(request.user):
         record(request, "case.edit", "denied", case=case)
         raise PermissionDenied
-    form = CaseForm(request.POST or None, instance=case)
+    form = CaseForm(request.POST or None, instance=case, user=request.user)
     if request.method == "POST" and form.is_valid():
         form.save()
         record(request, "case.edit", case=case, detail="fields: " + ",".join(form.changed_data))
