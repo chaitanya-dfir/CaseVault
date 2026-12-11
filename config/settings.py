@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "cases",
+    "evidence",
 ]
 
 MIDDLEWARE = [
@@ -111,3 +112,10 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", True)
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "31536000"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+# Evidence storage: private, outside static/media serving; never exposed by URL.
+EVIDENCE_ROOT = Path(os.environ.get("EVIDENCE_ROOT", BASE_DIR / "evidence_store"))
+import sys, tempfile
+if "test" in sys.argv:  # tests never write evidence into the real store
+    EVIDENCE_ROOT = Path(tempfile.mkdtemp(prefix="casevault-test-"))
+EVIDENCE_MAX_UPLOAD_BYTES = int(os.environ.get("EVIDENCE_MAX_UPLOAD_BYTES", 500 * 1024 * 1024))

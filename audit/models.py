@@ -6,6 +6,31 @@ class AppendOnlyError(Exception):
     pass
 
 
+class AppendOnlyQuerySet(models.QuerySet):
+    def update(self, *a, **k):
+        raise AppendOnlyError("Records are append-only.")
+
+    def delete(self):
+        raise AppendOnlyError("Records are append-only.")
+
+
+class AppendOnlyModel(models.Model):
+    """Base for records that must never be edited or deleted through the application."""
+
+    objects = AppendOnlyQuerySet.as_manager()
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise AppendOnlyError("Records are append-only.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise AppendOnlyError("Records are append-only.")
+
+
 class AuditEventQuerySet(models.QuerySet):
     def update(self, *a, **k):
         raise AppendOnlyError("Audit events are append-only.")

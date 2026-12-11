@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">{{ item.evidence_number }} — {{ item.name }}</h1>
+<p><a href="{% url 'case_detail' case.pk %}">{{ case.case_number }}</a></p>
+<dl class="row">
+  <dt class="col-sm-3">Kind</dt><dd class="col-sm-9">{{ item.get_kind_display }}{% if item.parent %} of <a href="{% url 'evidence_detail' case.pk item.parent.pk %}">{{ item.parent.evidence_number }}</a>{% endif %}</dd>
+  <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ item.get_evidence_type_display }}</dd>
+  <dt class="col-sm-3">Original filename</dt><dd class="col-sm-9">{{ item.original_filename }} ({{ item.size_bytes }} bytes)</dd>
+  <dt class="col-sm-3">SHA-256</dt><dd class="col-sm-9"><code>{{ item.sha256 }}</code></dd>
+  <dt class="col-sm-3">Source</dt><dd class="col-sm-9">{{ item.source_description|default:"—" }}</dd>
+  <dt class="col-sm-3">Acquired</dt><dd class="col-sm-9">{% if item.acquired_at %}{{ item.acquired_at|date:"Y-m-d H:i" }} UTC{% if item.acquired_utc_offset %} (original offset {{ item.acquired_utc_offset }}){% endif %}{% else %}—{% endif %}</dd>
+  <dt class="col-sm-3">Tool</dt><dd class="col-sm-9">{{ item.tool_name|default:"—" }} {{ item.tool_version }}</dd>
+  <dt class="col-sm-3">Added</dt><dd class="col-sm-9">{{ item.added_by.get_username }} at {{ item.added_at|date:"Y-m-d H:i:s" }} UTC</dd>
+</dl>
+<div class="d-flex gap-2 mb-4">
+  <a class="btn btn-outline-primary" href="{% url 'evidence_download' case.pk item.pk %}">Download (verified)</a>
+  {% if can_edit %}<form method="post" action="{% url 'evidence_verify' case.pk item.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary">Verify hash</button></form>{% endif %}
+</div>
+<h2 class="h5">Chain of custody</h2>
+<table class="table table-sm"><thead><tr><th>#</th><th>Type</th><th>Event time (UTC)</th><th>Recorded (UTC)</th><th>Actor</th><th>Custodian</th><th>Location</th><th>Reason</th><th></th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.pk }}</td><td>{{ e.get_event_type_display }}{% if e.corrects %} (corrects #{{ e.corrects_id }}){% endif %}</td>
+<td>{{ e.event_time|date:"Y-m-d H:i" }}</td><td>{{ e.recorded_at|date:"Y-m-d H:i:s" }}</td><td>{{ e.actor.get_username }}</td><td>{{ e.custodian }}</td><td>{{ e.location }}</td><td>{{ e.reason }}</td>
+<td>{% if can_edit %}<a href="{% url 'custody_correct' case.pk item.pk e.pk %}">Correct</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% if can_edit %}<a class="btn btn-sm btn-outline-primary" href="{% url 'custody_add' case.pk item.pk %}">Add custody event</a>{% endif %}
+<h2 class="h5 mt-4">Verification history</h2>
+<ul>{% for v in verifications %}<li>{{ v.verified_at|date:"Y-m-d H:i:s" }} UTC — {{ v.actor.get_username }} — {% if v.matched %}match{% else %}<strong>MISMATCH</strong>{% endif %}</li>{% empty %}<li>None yet.</li>{% endfor %}</ul>
+{% if derivatives %}<h2 class="h5 mt-4">Derived from this item</h2><ul>{% for d in derivatives %}<li><a href="{% url 'evidence_detail' case.pk d.pk %}">{{ d.evidence_number }}</a> ({{ d.get_kind_display }})</li>{% endfor %}</ul>{% endif %}
+{% endblock %}
