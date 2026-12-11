@@ -7,7 +7,9 @@ from django.db import models
 from audit.models import AppendOnlyModel
 from cases.models import Case
 
-evidence_storage = FileSystemStorage(location=str(settings.EVIDENCE_ROOT), base_url=None)
+def get_evidence_storage():
+    # Callable so the (environment-specific) location is not frozen into migrations.
+    return FileSystemStorage(location=str(settings.EVIDENCE_ROOT), base_url=None)
 
 
 def evidence_upload_path(instance, filename):
@@ -45,7 +47,7 @@ class EvidenceItem(models.Model):
     tool_version = models.CharField(max_length=50, blank=True)
     notes = models.TextField(blank=True)
 
-    file = models.FileField(storage=evidence_storage, upload_to=evidence_upload_path, max_length=255)
+    file = models.FileField(storage=get_evidence_storage, upload_to=evidence_upload_path, max_length=255)
     original_filename = models.CharField(max_length=255)  # display only
     size_bytes = models.BigIntegerField()
     sha256 = models.CharField(max_length=64)  # computed server-side at ingestion
