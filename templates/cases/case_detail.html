@@ -13,6 +13,7 @@
 <ul>{% for e in case.evidence_items.all %}<li><a href="{% url 'evidence_detail' case.pk e.pk %}">{{ e.evidence_number }}</a> — {{ e.name }} ({{ e.get_kind_display }})</li>{% empty %}<li>No evidence yet.</li>{% endfor %}</ul>
 {% if can_edit %}<a class="btn btn-outline-secondary" href="{% url 'evidence_create' case.pk %}">Ingest evidence</a>{% endif %}
 <hr>
+{% if can_edit %}<form method="post" action="{% url 'case_export' case.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-secondary">Export case bundle</button></form>{% endif %}
 {% if can_edit %}<a class="btn btn-outline-primary" href="{% url 'case_edit' case.pk %}">Edit</a>{% endif %}
 <a class="btn btn-link" href="{% url 'case_list' %}">Back to cases</a>
 {% endblock %}

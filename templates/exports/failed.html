@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-danger"><h1 class="h4">Export refused</h1>
+<p>Evidence {{ item }} failed its integrity check. No bundle was produced and the failure was recorded.</p></div>
+<a href="{% url 'case_detail' case.pk %}">Back to case</a>
+{% endblock %}

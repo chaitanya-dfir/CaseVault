@@ -9,5 +9,6 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("cases/", include("cases.urls")),
     path("cases/", include("evidence.urls")),
+    path("cases/", include("exports.urls")),
     path("", RedirectView.as_view(pattern_name="case_list", permanent=False)),
 ]
