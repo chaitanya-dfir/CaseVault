@@ -1,3 +1,9 @@
-.idea
-
+__pycache__/
+*.py[cod]
+.idea/
+.venv/
+venv/
 db.sqlite3
+.env
+media/
+staticfiles/

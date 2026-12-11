@@ -1,0 +1,23 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Case Vault{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark mb-4"><div class="container">
+  <a class="navbar-brand" href="{% url 'case_list' %}">Case Vault</a>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center gap-2">
+    {% csrf_token %}<span class="navbar-text">{{ user.get_username }} ({{ user.get_role_display }})</span>
+    <button class="btn btn-sm btn-outline-light" type="submit">Log out</button>
+  </form>{% endif %}
+</div></nav>
+<main class="container">
+  {% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
