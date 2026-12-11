@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">{{ report.title }} — v{{ report.version }}</h1>
+<p>Status: <strong>{{ status }}</strong> · created by {{ report.created_by.get_username }} {{ report.created_at|date:"Y-m-d H:i" }} UTC</p>
+<h2 class="h5">Limitations</h2><p>{{ report.limitations|linebreaksbr|default:"None stated." }}</p>
+{% for f in report.snapshot.findings %}<div class="border p-2 mb-2"><strong>{{ f.kind }}:</strong> {{ f.title }}<br>{{ f.text|linebreaksbr }}
+<br><small>{% for e in f.evidence %}{{ e.evidence_number }} <code>{{ e.sha256|slice:":12" }}…</code> {% endfor %}</small></div>{% endfor %}
+<h2 class="h5">Review decisions</h2>
+<ul>{% for d in decisions %}<li>{{ d.decided_at|date:"Y-m-d H:i" }} UTC — {{ d.reviewer.get_username }}: {{ d.get_decision_display }} {{ d.comment }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+{% if can_edit %}<form method="post" class="col-md-5">{% csrf_token %}{{ form.as_div }}<button class="btn btn-outline-primary mt-2">Record review</button></form>{% endif %}
+<a href="{% url 'findings_list' case.pk %}">Back</a>
+{% endblock %}

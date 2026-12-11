@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-danger"><h1 class="h4">Integrity check failed</h1>
+<p>The stored file for {{ item.evidence_number }} does not match its recorded SHA-256, or cannot be read. The download was refused and the failure recorded.</p></div>
+<a href="{% url 'evidence_detail' case.pk item.pk %}">Back to evidence</a>
+{% endblock %}

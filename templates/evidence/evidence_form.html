@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Ingest evidence — {{ case.case_number }}</h1>
+<p class="text-muted">The SHA-256 is computed by the server at ingestion. The original file is stored privately and never modified.</p>
+<form method="post" enctype="multipart/form-data" class="col-md-7">{% csrf_token %}
+  {{ form.as_div }}
+  <button class="btn btn-primary mt-2" type="submit">Ingest</button>
+  <a class="btn btn-link mt-2" href="{% url 'case_detail' case.pk %}">Cancel</a>
+</form>
+{% endblock %}

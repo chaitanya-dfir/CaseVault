@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">{% if target %}Correct custody event #{{ target.pk }}{% else %}Add custody event{% endif %} — {{ item.evidence_number }}</h1>
+{% if target %}<p class="text-muted">Corrections never overwrite history; this adds a new event linked to #{{ target.pk }}.</p>{% endif %}
+<form method="post" class="col-md-6">{% csrf_token %}
+  {{ form.as_div }}
+  <button class="btn btn-primary mt-2" type="submit">Record</button>
+  <a class="btn btn-link mt-2" href="{% url 'evidence_detail' case.pk item.pk %}">Cancel</a>
+</form>
+{% endblock %}
